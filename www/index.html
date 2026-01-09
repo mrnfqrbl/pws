@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Document</title>
+
+    <script type="module" src="js/app.js"></script>
+
+    <script type="module" src="js/dom/基础组件.js"></script>
+    <script type="module" src="js/util/api.js"></script>
+    <script type="module" src="js/page/root.js"></script>
+    <script type="module" src="js/util/config.js"></script>
+    <script type="module" src="js/dom/root_组件.js"></script>
+    <script type="module" src="js/util/工具函数.js"></script>
+    <script type="module" src="js/util/右键菜单.js"></script>
+    <script type="module" src="js/util/移动端事件.js"></script>
+
+
+
+    <link rel="stylesheet" href="css/基础样式.css">
+
+
+</head>
+<body>
+<div id="app"></div>
+<div id="水印"></div>
+<script type="module">
+    import {全局初始化函数} from "./js/app.js";
+
+    const 全局配置对象=await 全局初始化函数()
+    window.全局配置对象=全局配置对象
+    const 容器工具=全局配置对象.容器工具
+    const api实例=全局配置对象.api实例
+    console.log(api实例)
+
+
+
+    var 模式获取路径=api实例.api路由表["返回数据模型"]["路径"]
+    // console.log("路径:",模式获取路径)
+    const 数据模型=await api实例.发起请求("GET",模式获取路径,{})
+    // console.log("数据模型:",数据模型)
+    const 文档内容模型=数据模型["文档内容模型"]
+    // console.log("文档内容模型:",文档内容模型)
+    const 创建文档按钮= 容器工具.构建按钮("创建文档")
+    创建文档按钮.addEventListener("click",()=>{
+        // var 表单=容器工具.构建表单容器(api实例.api路由表["创建文档"]["路径"],"POST")
+
+        var 表单=容器工具.构建表单容器('','',true)
+        for (let 字段名称 in 文档内容模型) {
+            let 字段类型=文档内容模型[字段名称]["类型"]
+            var 项=容器工具.创建空容器({className:"表单项"})
+            var 标签=容器工具.构建标签(字段名称,字段名称)
+            let 输入框类型="text"
+            //如果字段名称不包含"密码"且字段类型=”str“
+            let 额外属性={}
+            if(字段名称.includes("密码")&&字段类型==="str"){
+                 输入框类型="password"
+
+
+                if (字段名称 === "密码") {
+                    额外属性={
+                        //不可留空
+                        required:true,
+                    }
+                }
+            }else if (字段名称.includes("邮箱")&&字段类型==="str"){
+
+                 输入框类型="email"
+                 额外属性={
+                     pattern: "^[a-zA-Z0-9._\\-]+@[a-zA-Z0-9\\-]+(\\.[a-zA-Z0-9\\-]+)*\\.[a-zA-Z0-9]{2,6}$"
+
+                 }
+            }else if (字段名称.includes("手机号")&&字段类型==="str"){
+                输入框类型="tel"
+            }else {
+                //pass
+            }
+            var 输入框=容器工具.构建输入框(输入框类型,字段名称,字段名称,{id:字段名称,...额外属性})
+
+            // 容器工具.追加元素到容器(项,标签)
+            容器工具.追加元素到容器(项,标签,"前")
+            容器工具.追加元素到容器(项,输入框,"后")
+
+
+
+
+            容器工具.追加元素到容器(表单,项)
+
+
+
+        //
+        }
+        var 提交按钮=容器工具.构建按钮("提交")
+        var 取消按钮=容器工具.构建按钮("取消")
+        取消按钮.addEventListener("click",()=>{
+            //隐藏表单容器
+            表单.style.display="none"
+            ///删除表单容器
+            document.body.removeChild(表单)
+        })
+        提交按钮.addEventListener("click",()=>{
+
+
+            const 表单=提交按钮.closest("form")
+            const 不满足字段= {}
+
+            for (let 项 of 表单.querySelectorAll(".表单项")) {
+                //获取输入框的值
+                const 标签=项.querySelector("label")
+                const 字段名称=标签.textContent
+                const 输入框=项.querySelector("input")
+                if (!输入框.checkValidity()) {
+                    // 输入框.reportValidity();
+                    不满足字段[字段名称]=输入框.reportValidity()
+
+                }
+
+
+
+                //验证输入框的值是否符合输入框的类型
+            }
+            if (Object.keys(不满足字段).length>0) {
+                // 有不满足字段，阻止表单提交
+                //阻止
+
+                return
+            }
+            let 数据字典={}
+            for (let 项 of 表单.querySelectorAll(".表单项")) {
+                const 标签=项.querySelector("label")
+                const 输入框=项.querySelector("input")
+                数据字典[标签.textContent.trim()]=输入框.value.trim()
+
+            }
+             console.log(数据字典)
+             // 发起POST请求
+             const  当前数据集名称 = 全局配置对象.应用实例.页面字典["/"].当前选择数据集
+
+             console.log("当前数据集名称:",当前数据集名称)
+             api实例.发起请求("POST",api实例.api路由表["创建文档"]["路径"],{请求体:{数据集名称:当前数据集名称,文档内容:数据字典}})
+             .then( async (响应数据) => {
+
+                 //隐藏表单容器
+
+                 if (响应数据.状态 === "成功") {
+                    容器工具.显示水印("创建成功", 3, { x: 50, y: 10 }, "15px");
+
+                    console.log("创建成功",响应数据)
+                    //刷新文档
+                    const 数据 = await 全局配置对象.应用实例.页面字典["/"].获取数据()
+                    全局配置对象.应用实例.页面字典["/"].渲染总数据容器(数据,全局配置对象.应用实例.页面字典["/"].当前选择数据集 ,全局配置对象.应用实例.页面字典["/"].标题字段 )
+                 }else{
+                     容器工具.显示水印(响应数据.错误信息, 3, { x: 50, y: 10 }, "15px");
+                     console.log("创建失败",响应数据)
+                 }
+                 // 处理成功响应，例如更新UI
+             })
+             .catch(错误 => {
+                 console.error("POST请求失败:", 错误);
+                 // 处理错误，例如显示错误信息
+             });
+
+        })
+        容器工具.追加元素到容器(表单,提交按钮)
+        容器工具.追加元素到容器(表单,取消按钮)
+
+
+
+        //设置表单为弹出式
+        表单.setAttribute("popup","true")
+        //添加样式实现弹出窗口效果
+        表单.style.cssText=`
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        `
+
+
+        document.body.appendChild(表单)
+
+
+
+    })
+
+
+    全局配置对象.容器工具.追加元素到容器(全局配置对象.应用实例.根元素,创建文档按钮,'起始')
+
+
+</script>
+
+
+
+
+
+
+</body>
+</html>

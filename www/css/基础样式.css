@@ -1,0 +1,132 @@
+/* 基本样式 */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* 全局样式 */
+.app {
+    padding: 1px;
+}
+.搜索框 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.输入框 {
+    /*width: 15%;*/
+    /*height: 5%;*/
+    padding: 10px;
+    margin: 5px 0;
+}
+.按钮 {
+    /*width: 8%;*/
+    /*height: 5%;*/
+    padding: 10px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.按钮:hover {
+    background-color: #45a049;
+}
+
+.键值对 {
+    display: block;
+    margin-bottom: 10px;
+}
+
+/* 设置水印样式 */
+#水印 {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 12px;
+    color: rgba(0, 0, 0, 0.2);
+}
+
+
+
+/* 适应竖屏 */
+@media (orientation: portrait) {
+    #app {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .搜索框 {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .输入框 {
+        width: 100%;
+        padding: 10px;
+        margin: 5px 0;
+    }
+
+    .按钮 {
+        width: 100%;
+        padding: 10px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+
+    .按钮:hover {
+        background-color: #45a049;
+    }
+
+    .键值对 {
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    /* 设置水印样式 */
+    #水印 {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 12px;
+        color: rgba(0, 0, 0, 0.2);
+    }
+}
+
+.右键菜单-容器{
+    /*
+     固定容器宽度
+     */
+     width: 180px;
+    /*
+    动画过度避免立马出现菜单而是和浏览器一样先过度一定毫秒
+
+     */
+     transition: all 1s ease-in-out;
+
+}
+
+
+.右键菜单-列表 {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+.右键菜单-项 {
+    padding: 8px 12px;
+    cursor: pointer;
+
+    /*
+    定义高度和字体大小以及鼠标悬停
+     */
+     height: 30px;
+     font-size: 14px;
+
+
+
+}

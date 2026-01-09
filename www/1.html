@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>右键菜单事件委托</title>
+</head>
+<body>
+
+
+<script type="module">
+    // 获取右键菜单元素
+    import 基础容器封装 from './js/dom/基础组件.js';
+    const 容器工具=new 基础容器封装();
+    const 容器=document.createElement('div');
+
+
+
+
+    容器工具.设置元素属性(容器,{测试:["测试1","测试2"]});
+    //挂载到body
+    document.body.appendChild(容器);
+
+
+</script>
+</body>
+</html>

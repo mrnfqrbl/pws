@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document</title>
+    <link rel="stylesheet" href="css/基础样式.css">
+    <script src="js/dom/基础组件.js"></script>
+
+
+
+</head>
+<body>
+    <div id="root"></div>
+    <script>
+
+        a=[{
+            "uuid": "62b3a98a",
+            "序号": 2,
+            "文档内容": {
+                "名称": "测试文档1",
+                "应用": "测试应用1",
+                "账号": "测试账号1",
+                "密码": "测试密码1",
+                "邮箱": "测试邮箱1",
+                "邮箱密码": "测试邮箱密码1",
+                "网站": "测试网站1",
+                "备注": "测试备注1"
+            }
+        },
+            {
+                "uuid": "ad7a4e8c",
+                "序号": 3,
+                "文档内容": {
+                    "名称": "测试文档1",
+                    "应用": "测试应用1",
+                    "账号": "测试账号1",
+                    "密码": "测试密码1",
+                    "邮箱": "测试邮箱1",
+                    "邮箱密码": "测试邮箱密码1",
+                    "网站": "测试网站1",
+                    "备注": "测试备注1"
+                }
+            }
+
+        ]
+
+        // 实例化
+        const 容器工具 = new 基础容器封装();
+        function 构建键值对容器(键,值){
+            const 键容器=容器工具.构建文本容器(键)
+            const 键值对分隔符容器=容器工具.构建文本容器(':')
+            const 值容器=容器工具.构建文本容器(值)
+            const 键值对容器=容器工具.创建空容器()
+            键值对容器.appendChild(键容器)
+            键值对容器.appendChild(键值对分隔符容器)
+            键值对容器.appendChild(值容器)
+            键值对容器.className='键值对容器'
+
+            键容器.className='键容器'
+            键值对分隔符容器.className='键值对分隔符容器'
+            值容器.className='值容器'
+            //添加样式 键 分隔符 值 水平排列
+            键值对容器.style.display = 'flex'
+            键值对容器.style.alignItems = 'flex-start'
+            键值对容器.style.gap = '8px'
+            键值对容器.style.padding = '6px 10px'
+            键值对容器.style.borderRadius = '6px'
+            键值对容器.style.backgroundColor = 'rgba(0,0,0,0.03)'
+            键值对容器.style.transition = 'all 0.15s ease'
+            键值对容器.onmouseenter = () => {
+                键值对容器.style.backgroundColor = 'rgba(0,0,0,0.06)'
+                键值对容器.style.transform = 'translateY(-1px)'
+            }
+            键值对容器.onmouseleave = () => {
+                键值对容器.style.backgroundColor = 'rgba(0,0,0,0.03)'
+                键值对容器.style.transform = 'none'
+            }
+            键容器.style.fontSize = '12px'
+            键容器.style.fontWeight = '600'
+            //用蓝色表示键
+            键容器.style.color = '#1e3a8a'//紫色
+            键容器.style.backgroundColor = '#e0e7ff'//深灰色
+            键容器.style.padding = '2px 6px'
+            键容器.style.borderRadius = '4px'
+            键容器.style.minWidth = '80px'
+            键容器.style.textAlign = 'right'
+            键值对分隔符容器.style.display = 'none'
+            值容器.style.flex = '1'
+            值容器.style.fontSize = '13px'
+            值容器.style.color = '#374151'
+            值容器.style.lineHeight = '1.5'
+            值容器.style.wordBreak = 'break-word'
+
+
+
+            return 键值对容器
+        }
+
+        const root_空容器 = 容器工具.创建空容器('根容器');
+        外层容器列表=容器工具.创建空容器('总数据');
+        for (let i = 0; i < a.length; i++) {
+            const 容器组=容器工具.创建空容器()
+            const 元素 = a[i];
+
+            for (const key in 元素) {
+                //如key的值是对象且可循环，递归处理
+                if (typeof 元素[key] === 'object' && 元素[key] !== null) {
+                    for (const key2 in 元素[key]) {
+                        容器组.appendChild(构建键值对容器(key2,元素[key][key2]))
+
+                    }
+                } else {
+                        容器组.appendChild(构建键值对容器(key,元素[key]))
+                }
+
+
+            // ===== 容器组样式（一条数据一个卡片）=====
+            容器组.style.display = 'flex'
+            容器组.style.flexDirection = 'column'
+            容器组.style.gap = '8px'
+            容器组.style.padding = '14px'
+            容器组.style.borderRadius = '10px'
+                容器组.style.background =
+                    'linear-gradient(180deg, rgba(220,220,220,1) 0%, rgba(50,50,100,0.8) 100%)'
+            容器组.style.boxShadow =
+                '0 4px 12px rgba(0,0,0,0.06)'
+            容器组.style.transition = 'transform 0.15s ease'
+            容器组.onmouseenter = () => {
+                容器组.style.transform = 'translateY(-2px)'
+            }
+            容器组.onmouseleave = () => {
+                容器组.style.transform = 'none'
+            }
+
+
+            }
+
+            外层容器列表.appendChild(容器组)
+            外层容器列表.style.display = 'flex'
+            外层容器列表.style.flexDirection = 'column'
+            外层容器列表.style.gap = '16px'
+            外层容器列表.style.padding = '20px'
+
+
+
+
+        }
+
+
+        root_空容器.appendChild(外层容器列表)
+        //渲染容器到页面id为root的元素上
+        root=document.getElementById('root')
+        root.appendChild(root_空容器)
+        root_空容器.style.backgroundColor = 'rgba(20,20,30,0.5)'
+        root_空容器.style.padding = '24px'
+
+
+
+
+
+
+        // 1. 构建表单
+
+
+    </script>
+
+</body>
+</html>

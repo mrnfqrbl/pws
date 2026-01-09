@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>DOM 全覆盖色彩系统验证</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        /* ========= 安全范围 ========= */
+        :root {
+            --s-min: 20%;
+            --s-max: 80%;
+            --l-min: 20%;
+            --l-max: 80%;
+        }
+
+        /* ========= 主题 ========= */
+        [data-theme="light"] {
+            background: hsl(60 20% 92%);
+            color: #000;
+            --theme-s-offset: -8%;
+            --theme-l-offset: +10%;
+        }
+        [data-theme="dark"] {
+            background: hsl(210 20% 14%);
+            color: #fff;
+            --theme-s-offset: +6%;
+            --theme-l-offset: -16%;
+        }
+
+        body {
+            font-family: system-ui, sans-serif;
+            padding: 16px;
+            transition: background .3s, color .3s;
+        }
+
+        /* ========= 父色彩环境 ========= */
+        .色彩上下文 {
+            --env-s-offset: 0%;
+            --env-l-offset: 0%;
+        }
+
+        /* ========= 统一解算规则（适用于任意 DOM） ========= */
+        [data-color] {
+            --h-final: var(--目标-h);
+
+            --s-final: clamp(
+                    var(--s-min),
+                    calc(var(--目标-s) + var(--env-s-offset) + var(--theme-s-offset)),
+                    var(--s-max)
+            );
+
+            --l-final: clamp(
+                    var(--l-min),
+                    calc(var(--目标-l) + var(--env-l-offset) + var(--theme-l-offset)),
+                    var(--l-max)
+            );
+
+            background-color: hsla(var(--h-final), var(--s-final), var(--l-final), 1);
+        }
+
+        /* ========= 结构与排版 ========= */
+        section, article, aside, nav, header, footer, main, div {
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+        }
+
+        input, select, textarea, button {
+            padding: 6px;
+            margin: 4px 0;
+            border-radius: 4px;
+            border: 2px solid currentColor;
+            background: transparent;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            padding: 6px;
+            border: 2px solid currentColor;
+        }
+
+        ul, ol {
+            padding-left: 20px;
+        }
+
+        hr {
+            border: none;
+            height: 4px;
+        }
+    </style>
+</head>
+
+<body data-theme="light" class="色彩上下文">
+
+<button id="切换">切换主题</button>
+
+<header data-color="primary"><h1>Header / H1</h1></header>
+
+<nav data-color="info">Nav</nav>
+
+<main>
+    <section data-color="surface">
+        <h2 data-color="primary">H2</h2>
+        <p data-color="info">普通段落 <strong data-color="danger">strong</strong>
+            <em data-color="warning">em</em>
+            <code data-color="success">code</code>
+            <a href="#" data-color="primary">link</a>
+        </p>
+
+        <blockquote data-color="warning">Blockquote</blockquote>
+        <hr data-color="info">
+
+        <ul data-color="success">
+            <li data-color="success">List item</li>
+            <li data-color="success">List item</li>
+        </ul>
+
+        <table data-color="surface">
+            <thead data-color="info">
+            <tr><th>TH</th><th>TH</th></tr>
+            </thead>
+            <tbody>
+            <tr data-color="primary"><td>TD</td><td>TD</td></tr>
+            </tbody>
+        </table>
+
+        <form data-color="surface">
+            <label data-color="info">Input</label>
+            <input data-color="primary">
+
+            <label data-color="info">Select</label>
+            <select data-color="primary"><option>Option</option></select>
+
+            <label data-color="info">Textarea</label>
+            <textarea data-color="primary"></textarea>
+
+            <button data-color="success">Button</button>
+        </form>
+
+        <progress data-color="success" value="60" max="100"></progress>
+        <meter data-color="warning" value="0.6"></meter>
+
+        <details data-color="info">
+            <summary>Details</summary>
+            Content
+        </details>
+    </section>
+</main>
+
+<footer data-color="surface">Footer</footer>
+
+
+<script>
+    function rgb转hsl(r,g,b){
+        r/=255; g/=255; b/=255;
+        const max=Math.max(r,g,b), min=Math.min(r,g,b);
+        let h,s,l=(max+min)/2;
+        if(max===min){h=s=0;}
+        else{
+            const d=max-min;
+            s=l>0.5?d/(2-max-min):d/(max+min);
+            switch(max){
+                case r: h=(g-b)/d+(g<b?6:0); break;
+                case g: h=(b-r)/d+2; break;
+                case b: h=(r-g)/d+4; break;
+            }
+            h*=60;
+        }
+        return {h:Math.round(h), s:Math.round(s*100), l:Math.round(l*100)};
+    }
+
+    const 目标色 = {
+        primary:{r:64,g:158,b:255},
+        success:{r:103,g:194,b:58},
+        warning:{r:230,g:162,b:60},
+        danger:{r:245,g:108,b:108},
+        info:{r:144,g:147,b:153},
+        surface:{r:220,g:223,b:230}
+    };
+
+    document.querySelectorAll('[data-color]').forEach(el=>{
+        const rgb = 目标色[el.dataset.color];
+        const {h,s,l} = rgb转hsl(rgb.r,rgb.g,rgb.b);
+        el.style.setProperty('--目标-h', h);
+        el.style.setProperty('--目标-s', s+'%');
+        el.style.setProperty('--目标-l', l+'%');
+    });
+
+    document.getElementById('切换').onclick=()=>{
+        document.body.dataset.theme =
+            document.body.dataset.theme==='light'?'dark':'light';
+    };
+</script>
+
+</body>
+</html>

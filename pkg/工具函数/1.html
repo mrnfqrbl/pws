@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>动态数据模型构建器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            display: flex;
+            height: 100vh;
+            background: #1e1e1e;
+            color: #ccc;
+            overflow: hidden;
+        }
+
+        /* 左右布局样式 */
+        #左侧, #右侧 {
+            padding: 15px;
+            overflow: auto;
+            height: 100%;
+        }
+
+        #左侧 {
+            width: 50%;
+            border-right: 1px solid #444;
+        }
+
+        #右侧 {
+            flex: 1;
+        }
+
+        h3 {
+            margin: 0 0 10px 0;
+            color: #eee;
+            font-size: 16px;
+        }
+
+        /* 树标识输入框 */
+        #树标识 {
+            padding: 4px 6px;
+            background: #333;
+            color: #ccc;
+            border: 1px solid #555;
+            border-radius: 3px;
+            margin-left: 5px;
+            width: 200px;
+        }
+
+        /* 项容器样式 */
+        #字段树容器 {
+            margin: 10px 0;
+            min-height: 200px;
+        }
+
+        .项 {
+            border: 1px solid #555;
+            margin: 6px 0;
+            padding: 8px;
+            border-radius: 4px;
+            background: #2b2b2b;
+            transition: all 0.2s;
+        }
+
+        .项:hover {
+            border-color: #666;
+            background: #303030;
+        }
+
+        /* 区分普通项和模型项 */
+        .项.普通项 {
+            border-left: 3px solid #4a86e8;
+        }
+
+        .项.模型项 {
+            border-left: 3px solid #e84a4a;
+        }
+
+        .项 > div {
+            display: flex;
+            align-items: center;
+            margin: 4px 0;
+        }
+
+        /* 输入框和选择框样式 */
+        .项 input, .项 select {
+            margin-right: 8px;
+            background: #333;
+            color: #ccc;
+            border: 1px solid #555;
+            padding: 4px 6px;
+            border-radius: 3px;
+            flex: none;
+        }
+
+        .项 input:focus, .项 select:focus {
+            outline: none;
+            border-color: #777;
+        }
+
+        /* 子属性缩进样式 */
+        .子属性 {
+            margin-left: 20px;
+            margin-top: 8px;
+            padding-left: 10px;
+            border-left: 1px dashed #555;
+        }
+
+        /* 按钮通用样式 */
+        button {
+            background: #444;
+            color: #ccc;
+            border: 1px solid #555;
+            border-radius: 3px;
+            padding: 4px 8px;
+            margin: 2px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #555;
+            border-color: #666;
+        }
+
+        button:active {
+            background: #333;
+        }
+
+        /* 实例显示区域 */
+        pre {
+            background: #222;
+            color: #ccc;
+            padding: 10px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            overflow: auto;
+            margin-top: 10px;
+            min-height: 200px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* 条件行样式 */
+        .条件 {
+            display: flex;
+            gap: 8px;
+            margin: 4px 0;
+            align-items: center;
+        }
+
+        .条件 input, .条件 select {
+            flex: 1;
+        }
+
+        .条件 button {
+            flex: none;
+            padding: 2px 6px;
+        }
+
+        /* 右键菜单样式 */
+        #右键菜单 {
+            position: absolute;
+            width: 150px;
+            background: #2b2b2b;
+            border: 1px solid #555;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 1000;
+        }
+
+        #右键菜单 div {
+            padding: 6px 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #右键菜单 div:hover {
+            background: #444;
+        }
+
+        #右键菜单 div + div {
+            border-top: 1px solid #444;
+        }
+
+        /* 折叠面板样式 */
+        .折叠面板 {
+            width: 100%;
+        }
+
+        .折叠头部 {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .折叠头部::before {
+            content: '▶';
+            display: inline-block;
+            margin-right: 5px;
+            font-size: 12px;
+            transition: transform 0.2s;
+        }
+
+        .折叠头部.展开::before {
+            transform: rotate(90deg);
+        }
+
+        .折叠内容 {
+            margin-top: 5px;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 0.2s ease;
+        }
+
+        .折叠内容.展开 {
+            max-height: 1000px;
+        }
+
+        /* 右侧选择框样式 */
+        #变量选择 {
+            padding: 4px 6px;
+            background: #333;
+            color: #ccc;
+            border: 1px solid #555;
+            border-radius: 3px;
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="左侧">
+    <h3>字段树构建</h3>
+    <label>
+        树标识:
+        <input id="树标识" placeholder="例如 myDoc">
+    </label>
+    <div id="字段树容器"></div>
+    <button id="保存树">保存树</button>
+</div>
+
+<div id="右侧">
+    <h3>实例生成</h3>
+    <label>
+        选择树标识:
+        <select id="变量选择"></select>
+    </label>
+    <button id="生成实例">生成实例</button>
+    <pre id="实例显示"></pre>
+</div>
+
+<!-- 右键菜单 -->
+<div id="右键菜单">
+    <div id="创建普通项">创建普通项</div>
+    <div id="创建模型项">创建模型项</div>
+    <div id="删除项" style="display: none;">删除项</div>
+</div>
+
+<script>
+    /* ======= 全局变量 ======= */
+    // 树数据存储
+    let 树数据 = [];
+    // 保存的变量（树标识 -> 描述+参数）
+    let 保存变量 = {};
+    // 当前右键操作的目标（项数据/容器）
+    let 当前右键目标 = {
+        type: 'container', // container: 容器, item: 项, subItem: 子项
+        data: null,        // 项数据
+        parent: null,      // 父项数据（子项时）
+        index: -1          // 项在数组中的索引
+    };
+
+    /* ======= 动态数据模型类（保持原有逻辑）======= */
+    class 动态数据模型 {
+        // 1. 私有静态 WeakMap：存储每个实例的内部状态（外部完全无法访问）
+        static #internalStore = new WeakMap();
+
+        // 2. 运算符映射（保持不变，静态公有）
+        static 运算符映射 = {
+            "==": (a, b) => a === b,
+            "!=": (a, b) => a !== b,
+            ">": (a, b) => a > b,
+            "<": (a, b) => a < b,
+            ">=": (a, b) => a >= b,
+            "<=": (a, b) => a <= b
+        };
+
+        // 3. 私有实例方法：获取当前实例的内部状态（仅类内部可调用）
+        #getState() {
+            const state = 动态数据模型.#internalStore.get(this);
+            if (!state) {
+                throw new Error("内部状态初始化失败");
+            }
+            return state;
+        }
+
+        constructor(字段描述) {
+            // 初始化内部状态（完全隔离，仅存在于 WeakMap 中）
+            const internalState = {
+                字段描述: 字段描述, // 内部状态1
+                延迟处理: [],       // 内部状态2
+                尝试次数: {},       // 内部状态3
+                最大尝试次数: 3     // 内部状态4
+            };
+            // 将内部状态存入私有 WeakMap，键为当前实例
+            动态数据模型.#internalStore.set(this, internalState);
+        }
+
+        createInstance(data) {
+            const 实例 = this;
+            // 从内部状态获取字段描述（不再直接访问 this.字段描述）
+            const 字段描述 = this.#getState().字段描述;
+
+            for (let 属性名 in data) {
+                const 属性值 = data[属性名];
+                const 字段信息 = 字段描述.find(f => f.字段名 === 属性名);
+                if (!字段信息) continue;
+                const 存在条件 = 字段信息.存在条件 || [];
+
+                if (字段信息.类型 !== "数据模型类实例") {
+                    if (存在条件.some(c => c.类型 === 'yes')) {
+                        实例[属性名] = this.转换值类型(字段信息.类型, 属性值);
+                    } else {
+                        // 存入内部状态的延迟处理（不再挂载到 this 上）
+                        this.#getState().延迟处理.push([属性名, 存在条件, 属性值]);
+                    }
+                } else {
+                    const 子描述 = 字段信息.子属性 ? (Array.isArray(字段信息.子属性) ? 字段信息.子属性 : [字段信息.子属性]) : [];
+                    const 子实例 = new 动态数据模型(子描述).createInstance(属性值 || {});
+                    实例[属性名] = 子实例;
+                }
+            }
+
+            this.处理延迟字段(实例);
+            return 实例;
+        }
+
+        // 转换值类型（str/int）
+        转换值类型(类型, 值) {
+            if (类型 === 'int') {
+                return isNaN(Number(值)) ? 0 : Number(值);
+            }
+            return 值 || '';
+        }
+
+        处理延迟字段(实例) {
+            // 从内部状态获取延迟处理、尝试次数、最大尝试次数
+            const state = this.#getState();
+            const { 延迟处理, 尝试次数, 最大尝试次数 } = state;
+
+            while (延迟处理.length > 0) {
+                const [字段名, 存在条件, 值] = 延迟处理.shift();
+                const 条件满足 = this.评估字段条件(字段名, 存在条件, 实例);
+
+                if (条件满足) {
+                    const 字段信息 = this.#getState().字段描述.find(f => f.字段名 === 字段名);
+                    实例[字段名] = this.转换值类型(字段信息?.类型 || 'str', 值);
+                } else {
+                    尝试次数[字段名] = (尝试次数[字段名] || 0) + 1;
+                    if (尝试次数[字段名] >= 最大尝试次数) {
+                        throw new Error(`字段 '${字段名}' 前置条件未满足`);
+                    } else {
+                        延迟处理.push([字段名, 存在条件, 值]);
+                    }
+                }
+            }
+        }
+
+        评估字段条件(字段名, 存在条件, 实例) {
+            let 条件满足 = true;
+            for (let 条件 of 存在条件) {
+                const 类型 = 条件.类型;
+                if (类型 === 'yes') continue;
+
+                const 前字段 = 条件.前;
+                const 运算符 = 条件.运算符;
+                const 后字段 = 条件.后;
+                const 前值 = 实例[前字段];
+                // 后值也需要转换类型（如果是数字）
+                const 后值 = isNaN(Number(后字段)) ? 后字段 : Number(后字段);
+
+                const 结果 = 动态数据模型.运算符映射[运算符] ?
+                    动态数据模型.运算符映射[运算符](前值, 后值) : false;
+
+                if (类型 === 'if' || 类型 === 'and') {
+                    条件满足 = 条件满足 && 结果;
+                } else if (类型 === 'or') {
+                    条件满足 = 条件满足 || 结果;
+                }
+            }
+            return 条件满足;
+        }
+    }
+
+    /* ======= 数据项创建函数 ======= */
+    /**
+     * 创建普通项（str/int类型，无子女属性）
+     * @param {Object} data 初始化数据
+     * @returns {Object} 项数据
+     */
+    function 创建普通项(data = {}) {
+        return {
+            字段名: data?.字段名 || '新字段',
+            类型: data?.类型 || 'str',
+            值: data?.值 || '',
+            存在条件: data?.存在条件 || [{类型: 'yes'}],
+            子属性: null // 普通项无子属性
+        };
+    }
+
+    /**
+     * 创建模型项（数据模型类实例，有子属性，无值）
+     * @param {Object} data 初始化数据
+     * @returns {Object} 项数据
+     */
+    function 创建模型项(data = {}) {
+        return {
+            字段名: data?.字段名 || '新模型',
+            类型: '数据模型类实例', // 固定类型
+            值: '', // 模型项无值
+            存在条件: data?.存在条件 || [{类型: 'yes'}],
+            子属性: data?.子属性 ? data?.子属性 : 创建普通项() // 子属性默认是普通项
+        };
+    }
+
+    /* ======= 右键菜单处理 ======= */
+    const 右键菜单 = document.getElementById('右键菜单');
+    const 字段树容器 = document.getElementById('字段树容器');
+
+    // 监听右键事件
+    document.addEventListener('contextmenu', (e) => {
+        // 阻止浏览器默认右键菜单
+        e.preventDefault();
+
+        // 重置当前右键目标
+        当前右键目标 = { type: 'container', data: null, parent: null, index: -1 };
+
+        // 判断点击的是项还是容器
+        const 项元素 = e.target.closest('.项');
+        if (项元素) {
+            // 点击的是项，获取项数据
+            const 项数据 = 项元素.dataset.项数据 ? JSON.parse(项元素.dataset.项数据) : null;
+            const 父项数据 = 项元素.dataset.父项数据 ? JSON.parse(项元素.dataset.父项数据) : null;
+            const 索引 = 项元素.dataset.索引 ? Number(项元素.dataset.索引) : -1;
+            const 类型 = 父项数据 ? 'subItem' : 'item';
+
+            当前右键目标 = {
+                type: 类型,
+                data: 项数据,
+                parent: 父项数据,
+                index: 索引
+            };
+
+            // 显示删除项选项
+            document.getElementById('删除项').style.display = 'block';
+        } else {
+            // 点击的是容器，隐藏删除项选项
+            document.getElementById('删除项').style.display = 'none';
+        }
+
+        // 定位右键菜单
+        右键菜单.style.left = `${e.clientX}px`;
+        右键菜单.style.top = `${e.clientY}px`;
+        右键菜单.style.display = 'block';
+    });
+
+    // 点击空白处关闭右键菜单
+    document.addEventListener('click', () => {
+        右键菜单.style.display = 'none';
+    });
+
+    // 阻止右键菜单内的点击事件冒泡
+    右键菜单.addEventListener('click', (e) => {
+        e.stopPropagation();
+    });
+
+    // 创建普通项
+    document.getElementById('创建普通项').addEventListener('click', () => {
+        switch (当前右键目标.type) {
+            case 'container':
+                // 容器内添加普通项
+                树数据.push(创建普通项());
+                break;
+            case 'item':
+                // 项内添加子属性（模型项才可以，这里自动转为模型项？不，模型项才有子属性）
+                // 先判断当前项是否是模型项，不是则提示
+                if (当前右键目标.data.类型 !== '数据模型类实例') {
+                    alert('只有模型项可以添加子属性');
+                    return;
+                }
+                // 模型项的子属性替换为新的普通项（或添加？这里按层级结构，模型项只有一个子属性节点，子属性下可以有多个项）
+                // 重构：模型项的子属性是一个数组，支持多个子项
+                if (!Array.isArray(当前右键目标.data.子属性)) {
+                    当前右键目标.data.子属性 = [当前右键目标.data.子属性];
+                }
+                当前右键目标.data.子属性.push(创建普通项());
+                break;
+            case 'subItem':
+                // 子项内添加子项（模型项子属性）
+                if (!Array.isArray(当前右键目标.parent.子属性)) {
+                    当前右键目标.parent.子属性 = [当前右键目标.parent.子属性];
+                }
+                当前右键目标.parent.子属性.push(创建普通项());
+                break;
+        }
+        渲染树();
+        右键菜单.style.display = 'none';
+    });
+
+    // 创建模型项
+    document.getElementById('创建模型项').addEventListener('click', () => {
+        switch (当前右键目标.type) {
+            case 'container':
+                // 容器内添加模型项
+                树数据.push(创建模型项());
+                break;
+            case 'item':
+                // 项内添加模型子项
+                if (当前右键目标.data.类型 !== '数据模型类实例') {
+                    alert('只有模型项可以添加子属性');
+                    return;
+                }
+                if (!Array.isArray(当前右键目标.data.子属性)) {
+                    当前右键目标.data.子属性 = [当前右键目标.data.子属性];
+                }
+                当前右键目标.data.子属性.push(创建模型项());
+                break;
+            case 'subItem':
+                // 子项内添加模型子项
+                if (!Array.isArray(当前右键目标.parent.子属性)) {
+                    当前右键目标.parent.子属性 = [当前右键目标.parent.子属性];
+                }
+                当前右键目标.parent.子属性.push(创建模型项());
+                break;
+        }
+        渲染树();
+        右键菜单.style.display = 'none';
+    });
+
+    // 删除项
+    document.getElementById('删除项').addEventListener('click', () => {
+        switch (当前右键目标.type) {
+            case 'item':
+                // 删除根项
+                树数据.splice(当前右键目标.index, 1);
+                break;
+            case 'subItem':
+                // 删除子项
+                if (!Array.isArray(当前右键目标.parent.子属性)) {
+                    // 只有一个子项，直接置为默认普通项
+                    当前右键目标.parent.子属性 = 创建普通项();
+                } else {
+                    当前右键目标.parent.子属性.splice(当前右键目标.index, 1);
+                }
+                break;
+        }
+        渲染树();
+        右键菜单.style.display = 'none';
+    });
+
+    /* ======= 渲染函数 ======= */
+    /**
+     * 渲染整个树
+     */
+    function 渲染树() {
+        const 容器 = document.getElementById('字段树容器');
+        容器.innerHTML = '';
+
+        // 渲染根项
+        树数据.forEach((项, 索引) => {
+            渲染项(项, 容器, 索引);
+        });
+
+        // 提示文字
+        if (树数据.length === 0) {
+            const 提示 = document.createElement('div');
+            提示.style.color = '#888';
+            提示.style.padding = '10px';
+            提示.style.textAlign = 'center';
+            提示.textContent = '右键点击此处创建普通项或模型项';
+            容器.appendChild(提示);
+        }
+    }
+
+    /**
+     * 递归渲染项
+     * @param {Object} 项 项数据
+     * @param {HTMLElement} 容器 渲染容器
+     * @param {number} 索引 项在数组中的索引
+     * @param {Object} 父项 父项数据（子项时）
+     */
+    function 渲染项(项, 容器, 索引 = 0, 父项 = null) {
+        const div = document.createElement('div');
+        div.className = `项 ${项.类型 === '数据模型类实例' ? '模型项' : '普通项'}`;
+        // 存储项数据和索引（用于右键操作）
+        div.dataset.项数据 = JSON.stringify(项);
+        div.dataset.索引 = 索引;
+        if (父项) {
+            div.dataset.父项数据 = JSON.stringify(父项);
+        }
+
+        // 主行：字段名 + 类型 + 值（模型项隐藏值）
+        const 主行 = document.createElement('div');
+        主行.style.alignItems = 'center';
+
+        // 字段名输入框
+        const input名 = document.createElement('input');
+        input名.placeholder = '字段名';
+        input名.value = 项.字段名;
+        input名.style.width = '120px';
+        input名.oninput = () => {
+            项.字段名 = input名.value;
+        };
+
+        // 类型选择框（模型项不可修改类型）
+        const sel类型 = document.createElement('select');
+        // 初始化字段类型默认值：普通项默认str，模型项固定为数据模型类实例
+        if (项.类型 !== '数据模型类实例') {
+            项.类型 = 项.类型 || 'str';
+            // 普通项可选str/int
+            ['str', 'int'].forEach(v => {
+                const o = document.createElement('option');
+                o.value = v;
+                o.textContent = v;
+                sel类型.appendChild(o);
+            });
+        } else {
+            // 模型项固定类型
+            const o = document.createElement('option');
+            o.value = '数据模型类实例';
+            o.textContent = '数据模型类实例';
+            sel类型.appendChild(o);
+            sel类型.disabled = true;
+        }
+        sel类型.value = 项.类型;
+        sel类型.onchange = () => {
+            项.类型 = sel类型.value;
+            // 类型变化后重新渲染项
+            渲染树();
+        };
+
+        主行.append(input名, sel类型);
+
+        // 普通项显示值输入框，模型项不显示
+        if (项.类型 !== '数据模型类实例') {
+            const input值 = document.createElement('input');
+            input值.placeholder = `请输入${项.类型 === 'int' ? '数字' : '文本'}`;
+            input值.value = 项.值;
+            input值.style.width = '150px';
+            input值.oninput = () => {
+                项.值 = input值.value;
+            };
+            // int类型限制输入数字
+            if (项.类型 === 'int') {
+                input值.onkeydown = (e) => {
+                    // 允许数字、退格、删除、箭头、小数点
+                    const 允许的键 = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', '.'];
+                    if (!允许的键.includes(e.key) && !e.ctrlKey) {
+                        e.preventDefault();
+                    }
+                };
+            }
+            主行.append(input值);
+        }
+
+        div.appendChild(主行);
+
+        // 存在条件折叠面板
+        const 条件面板 = document.createElement('div');
+        条件面板.className = '折叠面板';
+        div.appendChild(条件面板);
+
+        const 条件头部 = document.createElement('div');
+        条件头部.className = '折叠头部 展开';
+        条件头部.textContent = '存在条件';
+        条件面板.appendChild(条件头部);
+
+        const 条件容器 = document.createElement('div');
+        条件容器.className = '折叠内容 展开';
+        条件容器.style.marginLeft = '0';
+        条件容器.style.borderLeft = 'none';
+        条件面板.appendChild(条件容器);
+
+        // 渲染存在条件
+        渲染条件(项, 条件容器);
+
+        // 折叠面板切换
+        条件头部.addEventListener('click', () => {
+            条件头部.classList.toggle('展开');
+            条件容器.classList.toggle('展开');
+        });
+
+        // 模型项渲染子属性
+        if (项.类型 === '数据模型类实例') {
+            const 子容器 = document.createElement('div');
+            子容器.className = '子属性';
+            div.appendChild(子容器);
+
+            // 子属性标题
+            const 子标题 = document.createElement('div');
+            子标题.style.color = '#aaa';
+            子标题.style.fontSize = '14px';
+            子标题.style.marginBottom = '5px';
+            子标题.textContent = '子属性';
+            子容器.appendChild(子标题);
+
+            // 处理子属性（支持数组和单个对象）
+            const 子属性列表 = Array.isArray(项.子属性) ? 项.子属性 : [项.子属性];
+            子属性列表.forEach((子项, 子索引) => {
+                渲染项(子项, 子容器, 子索引, 项);
+            });
+
+            // 子属性为空时的提示
+            if (子属性列表.length === 0) {
+                const 提示 = document.createElement('div');
+                提示.style.color = '#888';
+                提示.style.padding = '5px';
+                提示.textContent = '右键点击此处创建子项';
+                子容器.appendChild(提示);
+            }
+        }
+
+        容器.appendChild(div);
+    }
+
+    /**
+     * 渲染存在条件
+     * @param {Object} 项 项数据
+     * @param {HTMLElement} 容器 渲染容器
+     */
+    function 渲染条件(项, 容器) {
+        容器.innerHTML = '';
+
+        // 渲染每个条件
+        项.存在条件.forEach((c, i) => {
+            // 核心修复：初始化条件的所有属性默认值，确保键存在
+            c.类型 = c.类型 || 'yes';        // 默认条件类型：yes
+            c.前 = c.前 || '';               // 默认前字段：空
+            c.运算符 = c.运算符 || '==';    // 默认运算符：==
+            c.后 = c.后 || '';               // 默认后值：空
+
+            const 条行 = document.createElement('div');
+            条行.className = '条件';
+
+            // 条件类型选择
+            const sel类型 = document.createElement('select');
+            ['yes', 'if', 'and', 'or'].forEach(v => {
+                const o = document.createElement('option');
+                o.value = v;
+                o.textContent = v;
+                sel类型.appendChild(o);
+            });
+            sel类型.value = c.类型;
+            sel类型.onchange = () => {
+                c.类型 = sel类型.value;
+                // 隐藏/显示条件参数
+                更新条件参数显示(条行, c.类型);
+            };
+
+            // 前字段输入
+            const input前 = document.createElement('input');
+            input前.placeholder = '前字段';
+            input前.value = c.前;
+            input前.oninput = () => {
+                c.前 = input前.value;
+            };
+
+            // 运算符选择
+            const sel运算符 = document.createElement('select');
+            ['==', '!=', '>', '<', '>=', '<='].forEach(v => {
+                const o = document.createElement('option');
+                o.value = v;
+                o.textContent = v;
+                sel运算符.appendChild(o);
+            });
+            sel运算符.value = c.运算符;
+            sel运算符.onchange = () => {
+                c.运算符 = sel运算符.value;
+            };
+
+            // 后值输入
+            const input后 = document.createElement('input');
+            input后.placeholder = '后值';
+            input后.value = c.后;
+            input后.oninput = () => {
+                c.后 = input后.value;
+            };
+
+            // 删除按钮
+            const btn删除 = document.createElement('button');
+            btn删除.textContent = '删除';
+            btn删除.onclick = () => {
+                项.存在条件.splice(i, 1);
+                渲染条件(项, 容器);
+            };
+
+            条行.append(sel类型, input前, sel运算符, input后, btn删除);
+            容器.appendChild(条行);
+
+            // 初始化条件参数显示状态
+            更新条件参数显示(条行, c.类型);
+        });
+
+        // 添加条件按钮
+        const btn添加 = document.createElement('button');
+        btn添加.textContent = '添加条件';
+        btn添加.onclick = () => {
+            // 新条件默认类型为if，符合示例结构
+            项.存在条件.push({
+                类型: 'if',
+                前: '',
+                运算符: '==',
+                后: ''
+            });
+            渲染条件(项, 容器);
+        };
+        容器.appendChild(btn添加);
+    }
+
+    /**
+     * 更新条件参数的显示/隐藏（yes类型隐藏参数）
+     * @param {HTMLElement} 条行 条件行元素
+     * @param {string} 类型 条件类型
+     */
+    function 更新条件参数显示(条行, 类型) {
+        const [sel类型, input前, sel运算符, input后, btn删除] = 条行.children;
+        if (类型 === 'yes') {
+            input前.style.display = 'none';
+            sel运算符.style.display = 'none';
+            input后.style.display = 'none';
+        } else {
+            input前.style.display = 'block';
+            sel运算符.style.display = 'block';
+            input后.style.display = 'block';
+        }
+    }
+
+    /* ======= 数据处理函数 ======= */
+    /**
+     * 分离描述和参数（递归处理）
+     * @param {Object} 项 项数据
+     * @returns {Object} {描述, 参数}
+     */
+    function 分离描述参数(项) {
+        const 描述 = {
+            字段名: 项.字段名,
+            类型: 项.类型,
+            存在条件: JSON.parse(JSON.stringify(项.存在条件)) // 深拷贝
+        };
+        const 参数 = {};
+
+        if (项.类型 === '数据模型类实例' && 项.子属性) {
+            // 处理模型项的子属性（支持数组）
+            const 子属性列表 = Array.isArray(项.子属性) ? 项.子属性 : [项.子属性];
+            const 子参数 = {};
+            const 子描述列表 = [];
+
+            子属性列表.forEach(子项 => {
+                const 子结果 = 分离描述参数(子项);
+                子描述列表.push(子结果.描述);
+                Object.assign(子参数, 子结果.参数);
+            });
+
+            // 模型项的子属性描述：如果是单个则为对象，多个则为数组
+            描述.子属性 = 子属性列表.length === 1 ? 子描述列表[0] : 子描述列表;
+            参数[项.字段名] = 子参数;
+        } else {
+            // 普通项的参数
+            参数[项.字段名] = 项.值;
+        }
+
+        return { 描述, 参数 };
+    }
+
+    /* ======= 事件绑定 ======= */
+    // 保存树
+    document.getElementById('保存树').onclick = () => {
+        const 名称 = document.getElementById('树标识').value.trim();
+        if (!名称) {
+            return alert('请输入树标识');
+        }
+
+        // 处理所有根项
+        const 保存数组 = 树数据.map(项 => 分离描述参数(项));
+        保存变量[名称] = {
+            描述信息: 保存数组.map(d => d.描述),
+            参数: Object.assign({}, ...保存数组.map(d => d.参数))
+        };
+
+        // 更新右侧选择框
+        const sel = document.getElementById('变量选择');
+        sel.innerHTML = '';
+        Object.keys(保存变量).forEach(k => {
+            const opt = document.createElement('option');
+            opt.value = k;
+            opt.textContent = k;
+            sel.appendChild(opt);
+        });
+
+        alert(`已保存树标识: ${名称}`);
+    };
+
+    // 生成实例
+    document.getElementById('生成实例').onclick = () => {
+        const sel = document.getElementById('变量选择');
+        const 名称 = sel.value;
+        if (!名称) {
+            return alert('请选择树标识');
+        }
+
+        try {
+            const 描述 = 保存变量[名称].描述信息;
+            const 参数 = 保存变量[名称].参数;
+            console.log(`描述: ${JSON.stringify(描述)}`);
+            console.log(`参数: ${JSON.stringify(参数)}`);
+            const 文档 = new 动态数据模型(描述);
+            const 实例 = 文档.createInstance(参数);
+
+            // 转换为普通对象（去除类原型）
+            const 普通实例 = JSON.parse(JSON.stringify(实例));
+            document.getElementById('实例显示').textContent = JSON.stringify(普通实例, null, 2);
+        } catch (e) {
+            document.getElementById('实例显示').textContent = `生成失败: ${e.message}`;
+        }
+    };
+
+    /* ======= 初始化 ======= */
+    渲染树();
+</script>
+
+</body>
+</html>
