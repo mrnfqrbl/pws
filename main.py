@@ -31,8 +31,8 @@ def 劫持模块print(包):
 
 import uvicorn
 
-from pws.app import 应用模块
-from pws.app.core.公共类型定义.数据库文档模型 import 文档内容模型, 文档模型
+from app import 应用模块
+from app.core.公共类型定义.数据库文档模型 import 文档内容模型, 文档模型
 
 
 

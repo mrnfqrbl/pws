@@ -1,13 +1,13 @@
 from ctypes import c_ssize_t
 from typing import List, Literal, cast
 
-from pws.app.core.公共类型定义.事件总线模型 import I事件总线
-from pws.app.core.公共类型定义.事件对象模型 import 总线通用事件模型
-from pws.app.core.总线.事件总线 import 事件总线
+from app.core.公共类型定义.事件总线模型 import I事件总线
+from app.core.公共类型定义.事件对象模型 import 总线通用事件模型
+from app.core.总线.事件总线 import 事件总线
 from 通用数据模型 import 函数通用返回模型
-from pws.app.core.公共类型定义.数据库文档模型  import 文档内容模型,文档模型,历史记录模型
-from pws.app.core.公共类型定义.数据集配置模型 import 集合配置模型
-from pws.app.core.公共类型定义.状态机 import 状态机
+from app.core.公共类型定义.数据库文档模型  import 文档内容模型,文档模型,历史记录模型
+from app.core.公共类型定义.数据集配置模型 import 集合配置模型
+from app.core.公共类型定义.状态机 import 状态机
 #------------------------包装器---------------------------------------------
 
 def 操作包装器(操作函数):

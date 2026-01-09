@@ -1,4 +1,4 @@
-from pws.app.core.总线.总线内嵌模块.ws import WebSocket工具
+from app.core.总线.总线内嵌模块.ws import WebSocket工具
 
 
 class 请求对象():

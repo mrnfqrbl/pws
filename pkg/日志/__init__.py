@@ -2,8 +2,8 @@ import datetime
 import logging
 import os
 
-from ...app.core.公共类型定义.事件总线模型 import I事件总线
-from ...app.core.公共类型定义.事件对象模型 import 总线通用事件模型
+from app.core.公共类型定义.事件总线模型 import I事件总线
+from app.core.公共类型定义.事件对象模型 import 总线通用事件模型
 from loguru import logger
 class 日志模块:
     def __init__(self,事件总线实例:I事件总线):

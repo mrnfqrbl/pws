@@ -1,6 +1,6 @@
 from typing import Dict, Any, List, Tuple
 
-from pws.app.core.公共类型定义.事件总线模型 import I事件总线
+from app.core.公共类型定义.事件总线模型 import I事件总线
 # from pws.app.core.公共类型定义.函数通用返回模型 import 函数通用返回模型
 
 from 通用数据模型 import 函数通用返回模型

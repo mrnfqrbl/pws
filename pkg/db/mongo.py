@@ -5,8 +5,8 @@
 import pymongo
 from pymongo.collection import Collection
 from typing import List, Dict, Any, Optional, Union, Tuple, cast
-from pws.app.core.公共类型定义.数据库接口 import 数据库接口
-from pws.app.core.公共类型定义.事件总线模型 import I事件总线
+from app.core.公共类型定义.数据库接口 import 数据库接口
+from app.core.公共类型定义.事件总线模型 import I事件总线
 from 通用数据模型 import 函数通用返回模型
 
 

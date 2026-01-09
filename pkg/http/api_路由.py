@@ -6,10 +6,10 @@ from typing import TYPE_CHECKING
 from obj2dict import 可序列化基类
 
 if TYPE_CHECKING:
-    from pws.app.core.总线.事件总线 import 事件总线
+    from app.core.总线.事件总线 import 事件总线
 
 Route=routing.APIRoute
-from pws.app.core.公共类型定义.数据库文档模型 import 文档内容模型,文档模型,历史记录模型
+from app.core.公共类型定义.数据库文档模型 import 文档内容模型,文档模型,历史记录模型
 
 #枚举成功失败
 from enum import Enum

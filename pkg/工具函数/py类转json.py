@@ -3,7 +3,7 @@ import ast
 import inspect
 from typing import get_type_hints, Dict, List, Any, Set, Union, Type
 from types import FunctionType
-from pws.app.core.公共类型定义.数据库文档模型 import 文档内容模型,文档模型,历史记录模型
+from app.core.公共类型定义.数据库文档模型 import 文档内容模型,文档模型,历史记录模型
 
 # -------------------------- 工具函数：解析构造函数参数并生成默认值 --------------------------
 def 获取构造函数默认参数(类对象: Type) -> tuple[list, dict]:

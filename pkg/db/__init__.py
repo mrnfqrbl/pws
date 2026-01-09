@@ -7,10 +7,10 @@
 import datetime
 from typing import Any, Dict, cast, List, Tuple
 
-from pws.app.core.公共类型定义.事件对象模型 import 总线通用事件模型
+from app.core.公共类型定义.事件对象模型 import 总线通用事件模型
 from 通用数据模型 import 函数通用返回模型
-from pws.app.core.公共类型定义.数据库接口 import 数据库接口
-from pws.app.core.公共类型定义.数据库文档模型 import 文档模型, 历史记录模型
+from app.core.公共类型定义.数据库接口 import 数据库接口
+from app.core.公共类型定义.数据库文档模型 import 文档模型, 历史记录模型
 
 
 class 数据库总线适配器:

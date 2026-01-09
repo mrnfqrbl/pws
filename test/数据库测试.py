@@ -4,7 +4,7 @@
 # 使用数据库总线适配器事件接口进行完整测试，包括数据集、文档、索引操作
 
 import random
-from pws.test import 应用实例
+from test import 应用实例
 
 class 数据库测试:
     def __init__(self, 应用实例: 应用实例):

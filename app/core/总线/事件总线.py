@@ -5,10 +5,10 @@ import asyncio
 from collections import defaultdict
 from typing import Callable, List, Dict, Any
 from .工具函数类 import 总线工具函数
-from pws.app.core.公共类型定义.事件对象模型 import 总线通用事件模型
-from pws.app.core.总线.日志事件生成工具 import 日志事件生成器 as 日志事件生成器类
-from pws.app.core.总线.总线内嵌模块 import http框架
-from pws.app.core.总线.总线内嵌模块.http服务器 import 总线内嵌http服务器
+from app.core.公共类型定义.事件对象模型 import 总线通用事件模型
+from app.core.总线.日志事件生成工具 import 日志事件生成器 as 日志事件生成器类
+from app.core.总线.总线内嵌模块 import http框架
+from app.core.总线.总线内嵌模块.http服务器 import 总线内嵌http服务器
 from .总线内嵌模块 import *
 
 

@@ -1,8 +1,8 @@
 # 文件路径：bus_compatible_framework.py
 import obj2dict
 
-from pws.app.core.公共类型定义.事件总线模型 import I事件总线 as 事件总线
-from pws.app.core.公共类型定义.事件对象模型 import 总线通用事件模型
+from app.core.公共类型定义.事件总线模型 import I事件总线 as 事件总线
+from app.core.公共类型定义.事件对象模型 import 总线通用事件模型
 from .请求模型 import 请求对象, 响应对象, WebSocket对象
 from .ws import WebSocket工具
 

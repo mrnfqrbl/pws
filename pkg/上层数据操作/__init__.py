@@ -1,9 +1,9 @@
 import datetime
 
-from pws.app.core.公共类型定义.事件对象模型 import 总线通用事件模型
-from pws.app.core.公共类型定义.事件总线模型 import I事件总线
+from app.core.公共类型定义.事件对象模型 import 总线通用事件模型
+from app.core.公共类型定义.事件总线模型 import I事件总线
 from .数据操作封装 import 数据操作
-from ...app.core.公共类型定义.函数通用返回模型 import 函数通用返回模型
+from app.core.公共类型定义.函数通用返回模型 import 函数通用返回模型
 
 
 class 数据操作适配器:

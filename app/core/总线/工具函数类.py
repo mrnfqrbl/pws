@@ -1,4 +1,4 @@
-from pws.pkg import 工具函数
+from pkg import 工具函数
 
 
 

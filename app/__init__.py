@@ -1,20 +1,20 @@
 
 
 
-from pws.app.core.总线.事件总线 import 事件总线
+from app.core.总线.事件总线 import 事件总线
 事件总线实例=事件总线()
-from pws.app.core.总线.工具函数类 import 总线工具函数
-from pws.pkg.http import *
+from app.core.总线.工具函数类 import 总线工具函数
+from pkg.http import *
 
 
 
 
-from ..pkg.db import 数据库总线适配器
-from ..pkg.日志 import 日志模块
+from pkg.db import 数据库总线适配器
+from pkg.日志 import 日志模块
 
 #导入底层
-from ..pkg.db.mongo import MongoDB数据库
-from ..pkg.上层数据操作 import 数据操作适配器
+from pkg.db.mongo import MongoDB数据库
+from pkg.上层数据操作 import 数据操作适配器
 
 class 应用模块:
     def __init__(self,数据库连接字符串:str,数据库名称:str):
